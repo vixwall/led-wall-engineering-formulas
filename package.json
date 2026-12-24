@@ -1,0 +1,29 @@
+{
+  "name": "@vixwall/led-wall-engineering-formulas",
+  "version": "1.0.0",
+  "description": "Zero-dependency engineering formulas and 2026 hardware benchmarks for commercial LED video walls: 1-phase/3-phase amperage, NEC 125% breaker sizing, NovaStar RJ45 port loading, cabinet matrix snapping, and viewing distance.",
+  "type": "module",
+  "main": "./src/formulas.mjs",
+  "exports": {
+    ".": "./src/formulas.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/formulas.test.mjs"
+  },
+  "keywords": [
+    "led-video-wall",
+    "dvled",
+    "novastar",
+    "av-engineering",
+    "electrical-load",
+    "virtual-production",
+    "pixel-pitch"
+  ],
+  "homepage": "https://vixwall.com/calculator",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vixwall/led-wall-engineering-formulas.git"
+  },
+  "author": "VixWall Engineering <contact@vixwall.com>",
+  "license": "MIT"
+}
