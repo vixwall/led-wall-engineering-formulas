@@ -5,13 +5,15 @@
  */
 
 const SQFT_PER_SQM = 10.7639104;
+const LBS_PER_KG = 2.20462262;
 const SQRT_3 = Math.sqrt(3);
 
 export const NOVASTAR_PROCESSORS = [
   { model: "VX400", ports: 4, maxPixels: 2_600_000, tier: "Compact 1080p all-in-one" },
-  { model: "VX600", ports: 6, maxPixels: 3_900_000, tier: "Mid-size 2K / church sanctuary all-in-one" },
-  { model: "VX1000", ports: 10, maxPixels: 6_500_000, tier: "Large venue / touring 3.8K all-in-one" },
+  { model: "VX600", ports: 6, maxPixels: 3_900_000, tier: "Mid-size 2K / church sanctuary all-in-one (HDMI 1.3 max 1920x1200@60Hz per input)" },
+  { model: "VX1000", ports: 10, maxPixels: 6_500_000, tier: "Large venue / touring 3.8K all-in-one (HDMI 1.4 max 4K@30Hz per input)" },
   { model: "VX16s", ports: 16, maxPixels: 10_400_000, tier: "True 4K UHD dual-PSU touring controller" },
+  { model: "VX2000 Pro", ports: 20, maxPixels: 13_000_000, tier: "Single-unit 4K@60Hz HDMI 2.0 / DP 1.2 all-in-one processor" },
   { model: "MX40 Pro", ports: 20, maxPixels: 8_800_000, tier: "COEX VMP 10-bit / 12-bit XR & broadcast flagship" },
 ];
 
@@ -105,7 +107,7 @@ export function calculateNovastarPorts({
     primaryPorts,
     totalPorts,
     hotBackup,
-    recommendedModel: matchedProcessor ? matchedProcessor.model : `${vx1000UnitsNeeded}x VX1000 (or MX40 Pro cluster)`,
+    recommendedModel: matchedProcessor ? matchedProcessor.model : `${vx1000UnitsNeeded}x VX1000 (or VX2000 Pro / MX40 Pro cluster)`,
     matchedProcessor,
   };
 }
@@ -156,7 +158,7 @@ export function snapCabinetMatrix({
     heightPx,
     totalPixels: widthPx * heightPx,
     totalWeightKg: Number(totalWeightKg.toFixed(1)),
-    totalWeightLbs: Number((totalWeightKg * 2.20462262).toFixed(0)),
+    totalWeightLbs: Number((totalWeightKg * LBS_PER_KG).toFixed(0)),
     recommendedSpareCabinets,
   };
 }
@@ -178,5 +180,88 @@ export function calculateViewingDistance({ pixelPitchMm }) {
     comfortableFeet: Number((comfortableMeters * 3.28084).toFixed(1)),
     seamlessMeters: Number(seamlessMeters.toFixed(2)),
     seamlessFeet: Number((seamlessMeters * 3.28084).toFixed(1)),
+  };
+}
+
+/**
+ * Convert calibrated projector lumens + screen diagonal & gain into reflected screen luminance (nits & foot-lamberts)
+ * to compare against self-emissive fine-pitch dvLED walls (600-800 nits).
+ * Formula: Screen Nits (cd/m2) = (Calibrated Lumens * Screen Gain) / (Math.PI * Screen Area in m2)
+ */
+export function calculateProjectorScreenNits({
+  calibratedLumens,
+  diagonalInches,
+  aspectWidth = 16,
+  aspectHeight = 9,
+  screenGain = 1.0,
+}) {
+  if (!(calibratedLumens > 0)) throw new RangeError("calibratedLumens must be > 0");
+  if (!(diagonalInches > 0)) throw new RangeError("diagonalInches must be > 0");
+  if (!(screenGain > 0)) throw new RangeError("screenGain must be > 0");
+
+  const diagRatio = Math.hypot(aspectWidth, aspectHeight);
+  const widthMeters = (diagonalInches * (aspectWidth / diagRatio)) * 0.0254;
+  const heightMeters = (diagonalInches * (aspectHeight / diagRatio)) * 0.0254;
+  const areaSqm = widthMeters * heightMeters;
+  const areaSqft = areaSqm * SQFT_PER_SQM;
+
+  const screenNits = (calibratedLumens * screenGain) / (Math.PI * areaSqm);
+  const footLamberts = screenNits / 3.4262591;
+
+  let roomSuitability = "Pitch-black dedicated cave only (<80 nits)";
+  if (screenNits >= 200) {
+    roomSuitability = "Ambient-light media / sports lounge capable (200+ nits)";
+  } else if (screenNits >= 100) {
+    roomSuitability = "Dim light-controlled media room (100-199 nits)";
+  } else if (screenNits >= 80) {
+    roomSuitability = "Dark cinema room (80-99 nits)";
+  }
+
+  return {
+    diagonalInches,
+    areaSqm: Number(areaSqm.toFixed(2)),
+    areaSqft: Number(areaSqft.toFixed(1)),
+    screenNits: Number(screenNits.toFixed(1)),
+    footLamberts: Number(footLamberts.toFixed(1)),
+    roomSuitability,
+  };
+}
+
+/**
+ * Calculate distributed wall dead load (kg/m2 & lbs/sq ft) including mounting bracket allowance,
+ * and return the recommended US wood-stud / steel framing backing tier.
+ */
+export function calculateWallStructuralLoad({
+  totalCabinetWeightKg,
+  areaSqm,
+  mountBracketKgPerSqm = 4.5,
+}) {
+  if (!(totalCabinetWeightKg > 0 && areaSqm > 0)) {
+    throw new RangeError("totalCabinetWeightKg and areaSqm must be > 0");
+  }
+  const cabinetKgPerSqm = totalCabinetWeightKg / areaSqm;
+  const totalKgPerSqm = cabinetKgPerSqm + mountBracketKgPerSqm;
+  const totalWeightKg = totalKgPerSqm * areaSqm;
+  const totalWeightLbs = totalWeightKg * LBS_PER_KG;
+  const loadPsf = totalWeightLbs / (areaSqm * SQFT_PER_SQM);
+
+  let usBackingRecommendation =
+    "Engineered steel tube sub-frame, Unistrut grid, or direct CMU/concrete anchors (follow local PE-stamped framing specs)";
+  if (loadPsf <= 7.0 && totalWeightLbs <= 450) {
+    usBackingRecommendation =
+      "Combine 2x6 horizontal wood blocking at mounting-rail heights + continuous 3/4-inch APA/CDX structural plywood across 16-inch o.c. studs (double studs at wall ends; never MDF or particleboard)";
+  } else if (loadPsf <= 8.5 && totalWeightLbs <= 1000) {
+    usBackingRecommendation =
+      "Double 2x6 solid wood blocking (16-inch o.c.) at rail elevations + continuous 3/4-inch structural plywood shear face, or Unistrut channels lag-bolted to framing";
+  }
+
+  return {
+    areaSqm: Number(areaSqm.toFixed(2)),
+    areaSqft: Number((areaSqm * SQFT_PER_SQM).toFixed(1)),
+    totalWeightKg: Number(totalWeightKg.toFixed(1)),
+    totalWeightLbs: Math.round(totalWeightLbs),
+    totalKgPerSqm: Number(totalKgPerSqm.toFixed(1)),
+    loadPsf: Number(loadPsf.toFixed(2)),
+    usBackingRecommendation,
   };
 }

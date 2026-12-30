@@ -5,6 +5,8 @@ import {
   calculateNovastarPorts,
   snapCabinetMatrix,
   calculateViewingDistance,
+  calculateProjectorScreenNits,
+  calculateWallStructuralLoad,
 } from "../src/formulas.mjs";
 
 test("16x9 ft (13.38 sqm) indoor P2.5 wall electrical amps: 120V 1-ph vs 208V 3-ph", () => {
@@ -79,4 +81,20 @@ test("Viewing distance multipliers for P2.5 indoor wall", () => {
   assert.equal(vd.minMeters, 2.5);
   assert.equal(vd.comfortableMeters, 6.25);
   assert.equal(vd.seamlessMeters, 8.5);
+});
+
+test("Projector calibrated lumens to screen nits at 138-inch and 165-inch 16:9", () => {
+  const s138 = calculateProjectorScreenNits({ calibratedLumens: 2200, diagonalInches: 138, screenGain: 1.0 });
+  assert.ok(s138.areaSqm > 5.2 && s138.areaSqm < 5.3);
+  assert.ok(s138.screenNits > 130 && s138.screenNits < 136);
+
+  const s165 = calculateProjectorScreenNits({ calibratedLumens: 2000, diagonalInches: 165, screenGain: 1.0 });
+  assert.ok(s165.areaSqm > 7.45 && s165.areaSqm < 7.55);
+  assert.ok(s165.screenNits > 82 && s165.screenNits < 88);
+});
+
+test("US wood-stud structural backing load calculation for 138-inch fine-pitch wall", () => {
+  const load138 = calculateWallStructuralLoad({ totalCabinetWeightKg: 145, areaSqm: 5.07, mountBracketKgPerSqm: 4.5 });
+  assert.ok(load138.loadPsf > 6.5 && load138.loadPsf < 7.0);
+  assert.ok(load138.usBackingRecommendation.includes("never MDF or particleboard"));
 });

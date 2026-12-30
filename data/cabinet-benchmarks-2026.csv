@@ -1,6 +1,7 @@
 platform_series,application,cabinet_size_mm,pixel_pitches_mm,ip_rating,refresh_rate_hz,brightness_nits,avg_watts_per_sqm,max_watts_per_sqm,cabinet_weight_kg,exw_fob_usd_per_sqm_2026,exw_fob_usd_per_sqft_2026
-VX-SD Fine-Pitch 16:9,Control Room / Boardroom / Broadcast,600x337.5,"0.93, 1.25, 1.56, 1.87",IP40 Front,3840-7680,600-1000,150,480,4.6,1350-6500,125-604
-VX-FB Indoor Commercial,Church Sanctuary / Retail / Auditorium,640x480,"1.86, 2.0, 2.5, 3.076",IP30 Indoor,3840,600-900,185,560,6.8,580-1280,54-119
-VX-R Touring & Stage Rental,Concert Touring / Corporate Events,500x500 / 500x1000,"2.6, 2.97, 3.91, 4.81",IP65 Outdoor / IP40 Indoor,3840-7680,1000-5000,220,650,7.5,780-1950,72-181
-VX-ES Common-Cathode Outdoor,DOOH Billboard / Stadium / Facade,960x960,"4.0, 5.7, 6.67, 8.0, 10.0",IP65 / IP66 Front & Rear,3840,6500-10000,210,640,26.5,720-1650,67-153
-VX-VP Virtual Production XR,In-Camera VFX / XR Volume Stage,500x500,"1.56, 1.95, 2.6",IP40 Studio,7680,1500-1800,230,680,7.8,1950-4800,181-446
+VX-SD Fine-Pitch 16:9,Control Room / Boardroom / 138-220in Theater,600x337.5,"0.93, 1.25, 1.56, 1.87",IP40 Front,3840-7680,500-800,190,500,6.8,1350-6500,125-604
+X Series SMD & COB,Architectural / Media Room / Corporate,640x480,"1.25, 1.53, 1.86, 2.5",IP40 / COB Sealed,3840,600-1200,175,490,4.6-5.8,980-4600,91-427
+VX-SC Indoor Commercial,Church Sanctuary / Retail / Auditorium,640x480,"1.86, 2.0, 2.5, 3.076",IP30 Indoor,3840,600-900,185,560,6.8,580-1280,54-119
+VX-R Touring & Stage Rental,Concert Touring / Corporate Events / 7680Hz XR,500x500 / 500x1000,"1.56, 1.95, 2.6, 2.97, 3.91, 4.81",IP65 Outdoor / IP40 Studio,3840-7680,1000-5000,220,650,7.5,780-4800,72-446
+VX-ES Common-Cathode Outdoor,DOOH Billboard / Stadium / Facade,960x960,"2.5, 4.0, 5.7, 6.67, 8.0, 10.0",IP65 / IP66 Front & Rear,3840,5000-6500,175,520,29.5,720-1650,67-153
+VX-FB Ultra-Slim Outdoor,75mm Architectural Facade / Retail Exterior,960x960,"3.91, 4.81, 6.25, 7.81, 10.41",IP65 Front & Rear,3840,5000-6000,195,580,25.0,780-1750,72-163
